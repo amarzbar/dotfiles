@@ -1,9 +1,10 @@
 -- Ghost-text code completion from the Ollama server on mavis (over Tailscale).
 --
--- Model: `mellum-fim`, a copy of mellum-32k (JetBrains Mellum 2.1) with a bare
--- `{{ .Prompt }}` template. It is sent a raw fill-in-the-middle prompt through
--- /api/generate with raw = true. Without raw, Ollama makes the model "think"
--- and you get a <think> essay instead of code.
+-- Model: `qwen2.5-coder:14b-base`, a base model trained for fill-in-the-middle.
+-- It fits fully in the RTX 3060's 12 GB. It is sent a raw FIM prompt through
+-- /api/generate with raw = true, so Ollama doesn't wrap it in a chat template.
+-- (Before 2026-11-27 this used `mellum-fim`, a copy of JetBrains Mellum 2.1,
+-- which still lives on mavis and uses <fim_suffix>/<fim_prefix> tokens instead.)
 --
 -- Insert-mode keys (Option works as Alt in Ghostty):
 --   <A-a> accept all   <A-l> accept line   <A-w> accept word
@@ -15,6 +16,7 @@
 -- suggestion takes about 1 s, and the model stays loaded for an hour.
 
 local OLLAMA = "http://mavis:11435"
+local MODEL = "qwen2.5-coder:14b-base"
 
 -- The first non-blank line after the cursor's line, with its newline and
 -- indentation. The model often writes past the gap and repeats the code
@@ -49,7 +51,7 @@ return {
     provider_options = {
       openai_fim_compatible = {
         name = "mavis",
-        model = "mellum-fim",
+        model = MODEL,
         end_point = OLLAMA .. "/api/generate",
         api_key = "TERM", -- Ollama needs no key; minuet only checks that this env var exists
         stream = false,
@@ -61,7 +63,10 @@ return {
         transform = {
           function(req)
             local b = req.body
-            local stop = { "<|endoftext|>", "<file_sep>", "<fim_prefix>", "<fim_suffix>", "<fim_middle>", "\n\n\n" }
+            local stop = {
+              "<|endoftext|>", "<|fim_pad|>", "<|file_sep|>", "<|repo_name|>",
+              "<|fim_prefix|>", "<|fim_suffix|>", "<|fim_middle|>", "\n\n\n",
+            }
             stop[#stop + 1] = suffix_stop(b.suffix)
             req.end_point = OLLAMA .. "/api/generate"
             req.body = {
@@ -69,12 +74,12 @@ return {
               raw = true,
               stream = false,
               keep_alive = "1h",
-              prompt = ("<filename>%s\n<fim_suffix>%s<fim_prefix>%s<fim_middle>"):format(
+              prompt = ("<|file_sep|>%s\n<|fim_prefix|>%s<|fim_suffix|>%s<|fim_middle|>"):format(
                 vim.fn.expand("%:."),
-                b.suffix or "",
-                b.prompt or ""
+                b.prompt or "",
+                b.suffix or ""
               ),
-              options = { num_predict = 128, temperature = 0.2, stop = stop },
+              options = { num_ctx = 8192, num_predict = 128, temperature = 0.2, stop = stop },
             }
             return req
           end,
