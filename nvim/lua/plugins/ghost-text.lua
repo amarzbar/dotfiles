@@ -74,11 +74,9 @@ return {
               raw = true,
               stream = false,
               keep_alive = "1h",
-              prompt = ("<|file_sep|>%s\n<|fim_prefix|>%s<|fim_suffix|>%s<|fim_middle|>"):format(
-                vim.fn.expand("%:."),
-                b.prompt or "",
-                b.suffix or ""
-              ),
+              -- No <|file_sep|> / <|repo_name|> header: those are for multi-file
+              -- prompts, and with one file the model answers junk like "print(2+3)".
+              prompt = ("<|fim_prefix|>%s<|fim_suffix|>%s<|fim_middle|>"):format(b.prompt or "", b.suffix or ""),
               options = { num_ctx = 8192, num_predict = 128, temperature = 0.2, stop = stop },
             }
             return req
