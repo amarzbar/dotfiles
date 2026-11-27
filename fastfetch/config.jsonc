@@ -1,0 +1,35 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  // The na'layn as a real image, drawn by `kitten icat` (kitty graphics protocol).
+  // Inside tmux, icat uses unicode placeholders, so tmux owns the image: it scrolls
+  // with the text and disappears when you switch panes or windows.
+  // Needs `kitten` on PATH and `allow-passthrough on` in tmux.conf.
+  "logo": {
+    "type": "kitty-icat",
+    "source": "~/.config/fastfetch/nalayn.png",
+    "width": 24,
+    "height": 18,
+    "preserveAspectRatio": true,
+    "padding": { "top": 1, "left": 2, "right": 3 }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "terminal",
+    "terminalfont",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "battery",
+    "break",
+    "colors"
+  ]
+}
