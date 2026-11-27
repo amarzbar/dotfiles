@@ -224,3 +224,6 @@ exec --no-startup-id picom --backend xrender
 
 gaps inner 20
 gaps outer 10 
+
+# Caps Lock -> Ctrl
+exec --no-startup-id setxkbmap -option ctrl:nocaps

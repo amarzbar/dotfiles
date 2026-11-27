@@ -3,8 +3,8 @@
 # See all options: ghostty +show-config --default --docs
 
 # --- Font ---
-font-family = "JetBrains Mono"
-font-size = 13
+font-family = "Inconsolata Nerd Font Mono"
+font-size = 27
 # Uncomment to disable ligatures:
 # font-feature = -liga
 # A little extra line spacing:
@@ -12,7 +12,7 @@ adjust-cell-height = 10%
 
 # --- Theme / colors ---
 # Run `ghostty +list-themes` to browse. Names are Title Case since v1.2.0.
-theme = "Catppuccin Mocha"
+theme = "Cursor Dark"
 # Or auto-switch with system light/dark mode:
 # theme = "light:Catppuccin Latte,dark:Catppuccin Mocha"
 background-opacity = 0.95
@@ -32,7 +32,7 @@ window-save-state = always
 macos-titlebar-style = transparent
 macos-window-buttons = visible
 macos-titlebar-proxy-icon = hidden
-window-title-font-family = "JetBrains Mono"
+window-title-font-family = "Inconsolata Nerd Font Mono"
 window-show-tab-bar = never
 confirm-close-surface = true
 
@@ -80,3 +80,5 @@ keybind = cmd+digit_5=unbind
 keybind = cmd+digit_6=unbind
 keybind = cmd+digit_7=unbind
 keybind = cmd+digit_8=unbind
+
+macos-icon = blueprint
