@@ -48,3 +48,38 @@ vim.api.nvim_create_autocmd("ModeChanged", {
   pattern = "*:[vV\22]*",
   callback = autosave_notes,
 })
+
+-- Auto-detect Arabic (e.g. Qur'an text) and switch a buffer's window to RTL + letter shaping,
+-- but ONLY when the buffer is PREDOMINANTLY Arabic. A mostly-English note with a few Arabic
+-- lines stays left-to-right, so English is never mirrored. (Neovim has no per-line BiDi, so a
+-- mixed file can't be RTL and LTR at once -- for a faithful mixed view use Neovide.)
+local arabic_group = vim.api.nvim_create_augroup("arabic_autodetect", { clear = true })
+local function detect_arabic(ev)
+  if vim.bo[ev.buf].buftype ~= "" then
+    return -- skip terminals, help, file explorers, etc.
+  end
+  local ok, lines = pcall(vim.api.nvim_buf_get_lines, ev.buf, 0, 1000, false)
+  if not ok then
+    return
+  end
+  local nonblank, arabic = 0, 0
+  for _, l in ipairs(lines) do
+    if l:match("%S") then
+      nonblank = nonblank + 1
+      -- UTF-8 lead bytes 0xD8-0xDB == Arabic block U+0600-U+06FF (letters + harakat/tashkil)
+      if l:find("[\216-\219]") then
+        arabic = arabic + 1
+      end
+    end
+  end
+  -- flip the window only when Arabic dominates (>= 60% of non-blank lines)
+  local dominant = nonblank > 0 and (arabic / nonblank) >= 0.6
+  vim.wo.rightleft = dominant
+  if dominant then
+    vim.o.arabicshape = true -- global: joins Arabic letters; leaves Latin text untouched
+  end
+end
+vim.api.nvim_create_autocmd({ "BufWinEnter", "BufReadPost" }, {
+  group = arabic_group,
+  callback = detect_arabic,
+})
